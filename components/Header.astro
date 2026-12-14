@@ -1,0 +1,168 @@
+---
+// Starlight's header plus, on lesson pages, where you are: lesson name and the
+// slide in view (number/total and title), kept up to date by SlideTimeline.astro
+// through the `slidechange` event.
+import Search from '@astrojs/starlight/components/Search.astro';
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const body = entry.body ?? '';
+const total = (body.match(/<div class="slide-bar" /g) ?? []).length;
+const lesson = entry.data.sidebar?.label ?? entry.data.title;
+const home = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<div class:list={['header', { lesson: total > 0 }]}>
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  {total > 0 && <a class="home-short" href={home} title="All lessons" aria-label="All lessons">IS</a>}
+  {
+    total > 0 && (
+      <div class="crumb" aria-live="polite">
+        <a class="crumb-lesson" href="#_top">{lesson}</a>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <a class="crumb-slide" href="#slide-1">
+          <span class="crumb-num">1</span><span class="crumb-total">/{total}</span>
+          <span class="crumb-title" />
+        </a>
+      </div>
+    )
+  }
+  <div class="sl-flex print:hidden search"><Search /></div>
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons"><SocialIcons /></div>
+    <ThemeSelect />
+  </div>
+</div>
+
+<script>
+  const crumb = document.querySelector<HTMLElement>('.header .crumb');
+  if (crumb) {
+    const link = crumb.querySelector<HTMLAnchorElement>('.crumb-slide')!;
+    const num = crumb.querySelector<HTMLElement>('.crumb-num')!;
+    const title = crumb.querySelector<HTMLElement>('.crumb-title')!;
+    const show = (n: string, t: string) => {
+      num.textContent = n;
+      title.textContent = t;
+      link.href = `#slide-${n}`;
+      link.title = `Slide ${n}: ${t}`;
+    };
+    const first = document.getElementById('slide-1');
+    if (first) show('1', first.dataset.title ?? '');
+    document.addEventListener('slidechange', (e) => {
+      const { n, title: t } = (e as CustomEvent<{ n: string; title: string }>).detail;
+      show(n, t);
+    });
+  }
+</script>
+
+<style>
+  .header {
+    display: flex;
+    gap: var(--sl-nav-gap);
+    align-items: center;
+    height: 100%;
+  }
+  .title-wrapper {
+    flex: none;
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+  }
+  .crumb {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: var(--sl-text-sm);
+    white-space: nowrap;
+    border-inline-start: 1px solid var(--sl-color-gray-5);
+    padding-inline-start: var(--sl-nav-gap);
+  }
+  .crumb a {
+    color: var(--sl-color-gray-2);
+    text-decoration: none;
+  }
+  .crumb a:hover {
+    color: var(--sl-color-white);
+  }
+  .crumb-lesson {
+    flex: none;
+    font-weight: 600;
+  }
+  .crumb-sep {
+    color: var(--sl-color-gray-4);
+  }
+  .crumb-slide {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .crumb-num {
+    font-weight: 600;
+    color: var(--sl-color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .crumb-total {
+    color: var(--sl-color-gray-4);
+    margin-inline-end: 0.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .search {
+    flex: none;
+    margin-inline-start: auto;
+  }
+  .right-group,
+  .social-icons {
+    gap: 1rem;
+    align-items: center;
+  }
+  .social-icons::after {
+    content: '';
+    height: 2rem;
+    border-inline-end: 1px solid var(--sl-color-gray-5);
+  }
+  .home-short {
+    display: none;
+  }
+  /* small screens, lesson pages: a short home link instead of the site title,
+     so that the lesson and the slide fit in the bar */
+  @media (max-width: 50rem) {
+    .header.lesson .title-wrapper {
+      display: none;
+    }
+    .home-short {
+      display: block;
+      flex: none;
+      font-weight: 700;
+      font-size: var(--sl-text-h4);
+      color: var(--sl-color-text-accent);
+      text-decoration: none;
+    }
+    .crumb {
+      padding-inline-start: 0.75rem;
+      gap: 0.35rem;
+      font-size: var(--sl-text-xs);
+    }
+    /* the lesson name gives way to the slide number; the slide title is
+       already in Starlight's "On this page" bar below */
+    .crumb-lesson {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .crumb-slide {
+      flex: none;
+    }
+    .crumb-title {
+      display: none;
+    }
+    .crumb-total {
+      margin-inline-end: 0;
+    }
+  }
+</style>

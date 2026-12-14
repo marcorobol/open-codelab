@@ -1,0 +1,69 @@
+{
+  "name": "open-codelab",
+  "version": "0.1.0",
+  "description": "Course mini-site generated from Marp decks and Markdown, with code examples that run in the browser.",
+  "keywords": [
+    "marp",
+    "slides",
+    "starlight",
+    "astro",
+    "education",
+    "interactive",
+    "stackblitz"
+  ],
+  "homepage": "https://github.com/marcorobol/open-codelab#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcorobol/open-codelab.git"
+  },
+  "bugs": "https://github.com/marcorobol/open-codelab/issues",
+  "license": "MIT",
+  "author": "Marco Robol",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "open-codelab": "./bin/open-codelab.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./components/*": "./components/*",
+    "./styles/*": "./styles/*",
+    "./route-data": {
+      "types": "./route-data.d.ts",
+      "import": "./route-data.js"
+    }
+  },
+  "files": [
+    "bin/",
+    "components/",
+    "lib/",
+    "public/",
+    "styles/",
+    "index.js",
+    "index.d.ts",
+    "route-data.js",
+    "route-data.d.ts",
+    "virtual.d.ts"
+  ],
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "dependencies": {
+    "@isomorphic-git/lightning-fs": "^4.10.5",
+    "@marp-team/marp-cli": "^4.5.1",
+    "@stackblitz/sdk": "^1.11.1",
+    "buffer": "^6.0.3",
+    "isomorphic-git": "^1.44.19"
+  },
+  "peerDependencies": {
+    "@astrojs/starlight": "^0.43.0",
+    "@astrojs/svelte": "^9.0.0",
+    "astro": "^7.2.10",
+    "svelte": "^5.0.0"
+  }
+}

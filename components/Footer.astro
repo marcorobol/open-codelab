@@ -1,0 +1,36 @@
+---
+// Starlight's footer (edit link, previous/next) plus author and licenses.
+/// <reference path="../virtual.d.ts" />
+import Default from '@astrojs/starlight/components/Footer.astro';
+import course from 'virtual:open-codelab/course';
+
+const { repo, author, footer } = course;
+const year = new Date().getFullYear();
+// the footer of the course is HTML: it is not part of the template, so it keeps no styles
+const credits = `© ${year}${author ? ` ${author}` : ''}${footer ? ` · ${footer}` : ''}`;
+---
+
+<Default />
+<p class="credits">
+  <Fragment set:html={credits} /> ·{' '}
+  <a href={`https://github.com/${repo}`}>source on GitHub</a>
+</p>
+
+<style>
+  .credits {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    text-align: center;
+  }
+  .credits :global(a),
+  .credits a {
+    color: inherit;
+  }
+  .credits :global(a):hover,
+  .credits a:hover {
+    color: var(--sl-color-white);
+  }
+</style>

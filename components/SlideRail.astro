@@ -1,0 +1,136 @@
+---
+// Compact slide timeline for screens narrower than 72rem, where Starlight hides
+// the right column with SlideTimeline.astro: a rail of dots fixed to the right
+// edge (size by level, like the timeline), the current one highlighted with its
+// number. Follows the `slidechange` event sent by SlideTimeline.astro.
+import { readSlides } from './slides';
+
+const slides = readSlides(Astro.locals.starlightRoute.entry.body);
+---
+
+{
+  slides.length > 0 && (
+    <nav class="slide-rail" aria-label="Slides">
+      <ol>
+        {slides.map((s) => (
+          <li data-slide={s.n} class={`level-${s.level}`}>
+            <a href={`#slide-${s.n}`} aria-label={`Slide ${s.n}: ${s.title}`} title={`${s.n}. ${s.title}`}>
+              <span class="dot" />
+              <span class="label" aria-hidden="true">{s.n}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+<script>
+  const rail = document.querySelector<HTMLElement>('.slide-rail');
+  if (rail) {
+    const items = new Map([...rail.querySelectorAll<HTMLLIElement>('li[data-slide]')].map((li) => [li.dataset.slide, li]));
+    const mark = (n?: string) => {
+      let passed = true;
+      for (const [k, li] of items) {
+        if (k === n) { li.setAttribute('aria-current', 'step'); passed = false; }
+        else { li.removeAttribute('aria-current'); li.classList.toggle('passed', passed); }
+      }
+    };
+    // the timeline may have announced the first slide before this script ran
+    mark(document.querySelector<HTMLElement>('.slide-timeline li[aria-current]')?.dataset.slide ?? '1');
+    document.addEventListener('slidechange', (e) => mark((e as CustomEvent<{ n: string }>).detail.n));
+  }
+</script>
+
+<style>
+  .slide-rail {
+    display: none;
+  }
+  @media (max-width: 71.99rem) {
+    .slide-rail {
+      display: block;
+      position: fixed;
+      z-index: 2;
+      right: 0.2rem;
+      /* below the header and Starlight's "On this page" bar */
+      top: calc(var(--sl-nav-height) + 3.75rem);
+      bottom: 1rem;
+      width: 1.1rem;
+    }
+    /* keep the text clear of the rail */
+    :global(.sl-markdown-content) {
+      margin-inline-end: 0.9rem;
+    }
+  }
+  .slide-rail ol {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  /* the vertical line */
+  .slide-rail ol::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--sl-color-gray-5);
+  }
+  .slide-rail li {
+    flex: 1 1 0;
+    min-height: 0;
+    margin: 0;
+    display: flex;
+  }
+  /* the whole segment is the tap target; the dot sits in its middle */
+  .slide-rail a {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+  }
+  /* small filled dots (no outline), sized by level */
+  .slide-rail .dot {
+    --size: 4px;
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--sl-color-gray-4);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .slide-rail li.level-1 .dot { --size: 6px; }
+  .slide-rail li.level-3 .dot { --size: 3px; }
+  .slide-rail li.passed .dot {
+    background: var(--sl-color-accent);
+  }
+  .slide-rail li[aria-current] .dot {
+    --size: 8px;
+    background: var(--sl-color-accent);
+    box-shadow: 0 0 0 3px var(--sl-color-accent-low);
+  }
+  /* the current slide's number, to the left of its dot */
+  .slide-rail .label {
+    display: none;
+    position: absolute;
+    right: calc(100% + 0.2rem);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.6rem;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .slide-rail li[aria-current] .label {
+    display: block;
+  }
+</style>
