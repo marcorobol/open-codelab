@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, resolveOptions } from './lib/config.mjs';
 import { syncAll, watchSources } from './lib/sync.mjs';
+import { editorTypes } from './lib/editor-types.mjs';
 
 export { defineConfig } from './lib/config.mjs';
 
@@ -49,7 +50,8 @@ function isolationHeaders(ctx) {
     let slugs = [];
     try { slugs = JSON.parse(fs.readFileSync(ctx.isolatedPages, 'utf8')); } catch { /* not synced yet */ }
     const url = pathOf(req.url ?? '');
-    if (slugs.some((s) => url === `/${s}` || url.startsWith(`/${s}/`))) {
+    if (slugs.some((s) => url === `/${s}` || url.startsWith(`/${s}/`)) ||
+        url.split('?')[0].endsWith('/open-codelab/editor/language.worker.js')) {
       for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
     }
     next();
@@ -101,13 +103,21 @@ export function openCodelab(options) {
             const course = { repo, branch: config.branch, author, footer: config.footer, repoRoot: command === 'dev' ? ctx.root : '' };
             updateConfig({
               vite: {
-                plugins: [courseModule(course), isolationHeaders(ctx)],
+                plugins: [courseModule(course), isolationHeaders(ctx), editorTypes(config.editor?.loadTypes)],
+                worker: { plugins: () => [editorTypes(config.editor?.loadTypes)] },
                 // one copy of these wherever the components import them from
                 resolve: { dedupe: ['svelte', '@astrojs/starlight'] },
                 // prebundled at startup: discovered lazily they would be served
                 // raw (the dev server does not crawl into this package), and the
                 // dev server would answer 504 "Outdated Optimize Dep" for the SDK
-                optimizeDeps: { include: ['@stackblitz/sdk', 'buffer', 'isomorphic-git', '@isomorphic-git/lightning-fs'] },
+                optimizeDeps: {
+                  exclude: ['open-codelab/editor'],
+                  include: [
+                    '@stackblitz/sdk', 'buffer', 'isomorphic-git', '@isomorphic-git/lightning-fs',
+                    'codemirror', '@codemirror/autocomplete', '@codemirror/lang-javascript',
+                    '@codemirror/lint', '@codemirror/state', '@codemirror/view', 'typescript',
+                  ],
+                },
               },
             });
             // the pages exist before Astro looks at them (nothing to do on a restart of the dev server)

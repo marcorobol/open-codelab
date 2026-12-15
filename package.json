@@ -32,6 +32,10 @@
       "import": "./index.js"
     },
     "./components/*": "./components/*",
+    "./editor": {
+      "types": "./editor/index.d.ts",
+      "import": "./editor/index.js"
+    },
     "./styles/*": "./styles/*",
     "./route-data": {
       "types": "./route-data.d.ts",
@@ -41,6 +45,7 @@
   "files": [
     "bin/",
     "components/",
+    "editor/",
     "lib/",
     "public/",
     "styles/",
@@ -54,11 +59,18 @@
     "test": "node test/run.mjs"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
     "@isomorphic-git/lightning-fs": "^4.10.5",
     "@marp-team/marp-cli": "^4.5.1",
     "@stackblitz/sdk": "^1.11.1",
     "buffer": "^6.0.3",
-    "isomorphic-git": "^1.44.19"
+    "codemirror": "^6.0.2",
+    "isomorphic-git": "^1.44.19",
+    "typescript": "^5.9.3"
   },
   "peerDependencies": {
     "@astrojs/starlight": "^0.43.0",

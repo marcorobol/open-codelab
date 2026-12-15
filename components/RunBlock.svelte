@@ -21,9 +21,11 @@
   const isHtml = lang === 'html';
   const inPage = run === 'browser' || run === 'openapi';
   const showsFrame = isHtml || run === 'openapi';
+  const isJavaScript = ['javascript', 'js', 'mjs'].includes(lang);
 
   let source = $state(original);
   let editing = $state(false);
+  let editorLoaded = $state(false);
   let output = $state([]); // { level, text }
   let ran = $state(false);
   let frame = $state(null);
@@ -78,6 +80,27 @@
       requestAnimationFrame(() => (t.selectionStart = t.selectionEnd = s + 2));
     }
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && inPage) runBrowser();
+  }
+
+  function mountEditor(parent) {
+    let disposed = false;
+    let editor;
+    import('../editor/index.js').then(({ createEditor }) => {
+      if (disposed) return;
+      editor = createEditor({
+        source, parent, label: title,
+        onChange: value => { source = value; },
+        onRun: inPage ? runBrowser : undefined,
+      });
+      editorLoaded = true;
+    }).catch(error => console.warn('Could not load the JavaScript editor:', error));
+    return {
+      destroy() {
+        disposed = true;
+        editor?.destroy();
+        editorLoaded = false;
+      },
+    };
   }
 
   async function stackblitz() {
@@ -137,7 +160,8 @@
   </div>
 
   {#if editing}
-    <textarea bind:value={source} onkeydown={onKeydown} spellcheck="false" rows={Math.min(25, source.split('\n').length + 1)}></textarea>
+    <textarea hidden={editorLoaded} bind:value={source} onkeydown={onKeydown} spellcheck="false" rows={Math.min(25, source.split('\n').length + 1)}></textarea>
+    {#if isJavaScript}<div class="code-editor" use:mountEditor></div>{/if}
   {/if}
 
   {#if inPage && ran}

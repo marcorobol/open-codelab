@@ -81,6 +81,15 @@ export interface Options {
   };
   /** more links in the header, next to the one of the repository */
   social?: { icon: string; label: string; href: string }[];
+  /** Extra public definitions for the JavaScript editor's virtual filesystem. */
+  editor?: {
+    loadTypes?: () => {
+      /** Absolute virtual file paths mapped to JavaScript or declaration source text. */
+      files?: Record<string, string>;
+      /** Module specifiers mapped to their absolute virtual entry paths. */
+      paths?: Record<string, string[]>;
+    };
+  };
   /** more options of Starlight */
   starlight?: Record<string, unknown>;
 }

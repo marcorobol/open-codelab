@@ -119,6 +119,21 @@ These are generated at every build (add them to `.gitignore`): `src/content/docs
 
 ## Making code runnable
 
+The **Edit** button for runnable JavaScript opens CodeMirror. It offers completions (`Ctrl+Space`), JSDoc hover information with object properties, and parameter hints. **Check types** enables diagnostics; it is off by default unless the snippet contains `// @ts-check`. Other languages retain the plain-text editor.
+
+Courses using `openCodelab()` can optionally supply public JavaScript or declaration sources from `editor.loadTypes()`. The function runs during bundling and returns `files` (absolute virtual paths → source strings) and `paths` (module specifiers → arrays of virtual paths). For example:
+
+```js
+editor: {
+  loadTypes: () => ({
+    files: { '/types/example.d.ts': 'export function hello(name: string): string;' },
+    paths: { 'example': ['/types/example.d.ts'] },
+  }),
+},
+```
+
+Custom runners can load `createEditor` from `open-codelab/editor` and pass `{ source, parent, label, readOnly, onChange, onRun }`. `parent` is the DOM element to mount into. The editor returns `value()`, `reset()`, and `destroy()`. The language service starts in a browser worker on demand; the type sources are public and do not install runtime dependencies.
+
 A comment right before a code block makes it interactive on the site. Marp doesn't show these comments on the slides; they only end up in the presenter notes.
 
 | Marker | Effect |
