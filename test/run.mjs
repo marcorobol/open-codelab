@@ -55,7 +55,7 @@ function course(tgz) {
       "  title: 'Course · Lab',",
       "  author: 'Teacher',",
       '  home: { title: "Course — Lab", tagline: "Slides that run.", start: "Start from lesson 01", content: "## More\\n\\nText after the cards." },',
-      "  pages: [{ file: 'site/pages/02-notes.md', num: '02', name: 'Notes' }],",
+      "  pages: [{ file: 'site/pages/02-notes.md', num: '02', name: 'Notes', section: 'Preliminary' }],",
       "  local: { hint: 'needs a server: it cannot run in the browser', env: { API_URL: 'http://localhost:3000', API_KEY: '<your key>' } },",
       '  footer: \'University · <a href="https://example.com/license">CC BY 4.0</a>\',',
       '});', '',
@@ -175,6 +175,12 @@ check('the home page', async () => {
   assert.match(home, /<span class="lesson-num">01<\/span><span class="lesson-body"><span class="lesson-name">First<\/span><span class="lesson-title">First lesson<\/span><span class="lesson-tags"><span>runs in the browser<\/span><span>run locally<\/span><span>Git terminal<\/span><span>Swagger UI<\/span><span>Git visualizer<\/span><span>StackBlitz<\/span><\/span>/);
   assert.match(home, /<a class="lesson" href="\/Course\.js\/02-notes\/"><span class="lesson-num">02<\/span><span class="lesson-body"><span class="lesson-name">Notes<\/span><span class="lesson-title">Notes<\/span><span class="lesson-tags"><span>run locally<\/span>/);
   assert.match(home, /## More\n\nText after the cards\./);
+});
+check('the home page groups the lessons by section, in order of first appearance', async () => {
+  const home = await read('src/content/docs/index.md');
+  // the lessons with no section stay under the heading of the home page; the page of the section comes after
+  assert.match(home, /## Lessons\n\n<div class="lessons"><a class="lesson" href="\/Course\.js\/01-first\/">[\s\S]*?<\/div>\n\n## Preliminary\n\n<div class="lessons"><a class="lesson" href="\/Course\.js\/02-notes\/">/);
+  assert.equal((home.match(/^## /gm) || []).length, 3); // Lessons, Preliminary, and "More" after the cards
 });
 check('the pages that embed StackBlitz are listed', async () => {
   assert.equal(await read('src/generated/isolated-pages.json'), '[\n  "01-first"\n]\n');

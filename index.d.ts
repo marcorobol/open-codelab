@@ -10,6 +10,8 @@ export interface Lesson {
   num?: string;
   /** address of the lesson; by default the folder name, in lowercase */
   slug?: string;
+  /** section of the home page the lesson is listed in ("Preliminary"); by default none, under `home.heading` */
+  section?: string;
 }
 
 /** A lesson that is a Markdown file outside the lesson folders (e.g. one with no deck). */
@@ -23,6 +25,8 @@ export interface Page {
   title?: string;
   /** address of the page; by default the name of the file, in lowercase */
   slug?: string;
+  /** section of the home page the page is listed in; by default none, under `home.heading` */
+  section?: string;
 }
 
 export interface Action {

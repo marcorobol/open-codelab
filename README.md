@@ -101,8 +101,8 @@ The site is published at `https://<owner>.github.io/<repository>/` by a workflow
 | `author` | in the footer and in the metadata of the pages | |
 | `home` | `title`, `tagline`, `heading` ("Lessons"), `start` (the text of the first action, "Start from lesson 00"), `actions` (more links of the hero), `content` (Markdown, or the path of a `.md` file, after the lessons) | |
 | `settings` | Optional `content` (Markdown) and `environment` (`example` and optional `browser`). Adds `/settings/` and a header link. | |
-| `lessons` | the folders of the repository with a deck: names or patterns with `*` and `?`, or objects `{ dir, label, num, slug }` | `'[0-9][0-9]-*'` |
-| `pages` | lessons that are Markdown files elsewhere: `{ file, num, name, title, slug }` | `[]` |
+| `lessons` | the folders of the repository with a deck: names or patterns with `*` and `?`, or objects `{ dir, label, num, slug, section }` (`section`: the heading of the home page they are listed under, by default the one of the other lessons) | `'[0-9][0-9]-*'` |
+| `pages` | lessons that are Markdown files elsewhere: `{ file, num, name, title, slug, section }` | `[]` |
 | `local` | of the `run: local` blocks: `hint` (what the bar says, "it cannot run in the browser") and `env` (the values suggested for the `.env` file, by variable) | |
 | `footer` | HTML for the footer, between the author and the link to the repository | |
 | `social` | more links in the header | |
