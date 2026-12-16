@@ -75,6 +75,7 @@ export function openCodelab(options) {
   return {
     site: config.site,
     base: config.base,
+    ...(config.settings ? { redirects: { '/setup': `${config.base.replace(/\/$/, '')}/settings/` } } : {}),
     integrations: [
       starlight({
         title: config.title,
@@ -100,7 +101,12 @@ export function openCodelab(options) {
           'astro:config:setup': async ({ command, config: astroConfig, updateConfig, logger, isRestart }) => {
             ctx ??= await createContext(config, fileURLToPath(astroConfig.root));
             // the links of the footer, and the editor of the "open in VS Code" links (dev only)
-            const course = { repo, branch: config.branch, author, footer: config.footer, repoRoot: command === 'dev' ? ctx.root : '' };
+            const course = {
+              repo, branch: config.branch, author, footer: config.footer,
+              repoRoot: command === 'dev' ? ctx.root : '',
+              hasSettings: Boolean(config.settings),
+              settingsEnvironment: ctx.settingsEnvironment,
+            };
             updateConfig({
               vite: {
                 plugins: [courseModule(course), isolationHeaders(ctx), editorTypes(config.editor?.loadTypes)],

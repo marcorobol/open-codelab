@@ -10,6 +10,8 @@ declare module 'virtual:open-codelab/course' {
     footer: string;
     /** absolute path of the repository in `astro dev`, to open the sources in the editor */
     repoRoot: string;
+    hasSettings: boolean;
+    settingsEnvironment?: { example: string; storageKey?: string };
   };
   export default course;
 }

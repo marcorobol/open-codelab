@@ -32,6 +32,10 @@
       "import": "./index.js"
     },
     "./components/*": "./components/*",
+    "./environment": {
+      "types": "./lib/environment.d.ts",
+      "import": "./lib/environment.js"
+    },
     "./editor": {
       "types": "./editor/index.d.ts",
       "import": "./editor/index.js"

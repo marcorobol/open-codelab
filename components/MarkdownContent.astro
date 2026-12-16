@@ -2,9 +2,12 @@
 /// <reference path="../virtual.d.ts" />
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import SlideRail from './SlideRail.astro';
+import BrowserEnvironment from './BrowserEnvironment.astro';
+import course from 'virtual:open-codelab/course';
 ---
 
 <Default><slot /></Default>
+{Astro.locals.starlightRoute.entry.id === 'settings' && course.settingsEnvironment && <BrowserEnvironment environment={course.settingsEnvironment} />}
 <SlideRail />
 
 <script>

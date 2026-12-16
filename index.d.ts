@@ -46,6 +46,20 @@ export interface Home {
   content?: string;
 }
 
+export interface Settings {
+  /** Optional course-specific Markdown shown above the settings. */
+  content?: string;
+  environment?: {
+    /** Public .env.example file, relative to the repository root. Comments can explain the settings. */
+    example: string;
+    /** Enable editing and saving in the browser; otherwise the example is shown read-only. */
+    browser?: {
+      /** Override the course-specific storage key, e.g. to keep existing settings. */
+      storageKey?: string;
+    };
+  };
+}
+
 export interface Options {
   /** the course on GitHub, as "owner/repository": links, and address of the site by default */
   repo: string;
@@ -61,6 +75,7 @@ export interface Options {
   title: string;
   author?: string;
   home?: Home;
+  settings?: Settings;
   /**
    * The lesson folders, from the root of the repository: names, or patterns
    * where `*` matches anything but "/" ("lab*"). "01-Git" is lesson 01, "Git";

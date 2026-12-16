@@ -1,0 +1,85 @@
+---
+interface Props {
+  environment: { example: string; storageKey?: string };
+}
+const { example, storageKey } = Astro.props.environment;
+---
+<section class="environment" aria-labelledby="environment-heading">
+  <h2 id="environment-heading">Environment variables</h2>
+  {storageKey ? <>
+  <p>Enter one <code>KEY=value</code> per line. These settings are saved in this browser.</p>
+  <p>Browser storage is not a secure vault. Avoid saving secrets on a shared device.</p>
+  <form>
+    <label for="course-env">Environment (.env format)</label>
+    <textarea id="course-env" rows="9" spellcheck="false" aria-describedby="course-env-status"></textarea>
+    <div>
+      <button type="submit">Save</button>
+      <button type="button" data-reset>Reset to defaults</button>
+    </div>
+    <output id="course-env-status" aria-live="polite"></output>
+  </form>
+  </> : <>
+    <p>Copy these settings to a local <code>.env</code> file and fill in the values your exercise needs.</p>
+    <pre><code>{example}</code></pre>
+  </>}
+</section>
+
+<script>
+  import course from 'virtual:open-codelab/course';
+  import { parseEnvironment } from '../lib/environment.js';
+
+  const form = document.querySelector<HTMLFormElement>('.environment form');
+  const environment = course.settingsEnvironment;
+  if (form && environment?.storageKey) {
+    const field = form.querySelector('textarea')!;
+    const status = form.querySelector('output')!;
+    const { storageKey, example: defaults } = environment;
+    try { field.value = localStorage.getItem(storageKey) ?? defaults; }
+    catch {
+      field.value = defaults;
+      status.textContent = 'Browser storage is unavailable.';
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      try { parseEnvironment(field.value); }
+      catch (error) {
+        status.textContent = (error as Error).message;
+        return;
+      }
+      try {
+        localStorage.setItem(storageKey, field.value);
+        status.textContent = 'Saved in this browser.';
+      } catch {
+        status.textContent = 'Could not save: browser storage is unavailable.';
+      }
+    });
+
+    form.querySelector('[data-reset]')!.addEventListener('click', () => {
+      try {
+        localStorage.removeItem(storageKey);
+        field.value = defaults;
+        status.textContent = 'Reset to defaults.';
+      } catch {
+        status.textContent = 'Could not reset: browser storage is unavailable.';
+      }
+    });
+  }
+</script>
+
+<style>
+  .environment { margin-block: 2rem; }
+  textarea {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    margin-block: 0.4rem 0.75rem;
+    background: var(--sl-color-black);
+    color: var(--sl-color-white);
+    font-family: var(--sl-font-mono);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.35rem;
+  }
+  button { cursor: pointer; margin-inline-end: 0.5rem; }
+  output { display: block; min-height: 1.5em; margin-top: 0.4rem; }
+</style>

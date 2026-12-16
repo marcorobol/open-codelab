@@ -100,6 +100,7 @@ The site is published at `https://<owner>.github.io/<repository>/` by a workflow
 | `branch` | the branch that the links to the sources point to | `main` |
 | `author` | in the footer and in the metadata of the pages | |
 | `home` | `title`, `tagline`, `heading` ("Lessons"), `start` (the text of the first action, "Start from lesson 00"), `actions` (more links of the hero), `content` (Markdown, or the path of a `.md` file, after the lessons) | |
+| `settings` | Optional `content` (Markdown) and `environment` (`example` and optional `browser`). Adds `/settings/` and a header link. | |
 | `lessons` | the folders of the repository with a deck: names or patterns with `*` and `?`, or objects `{ dir, label, num, slug }` | `'[0-9][0-9]-*'` |
 | `pages` | lessons that are Markdown files elsewhere: `{ file, num, name, title, slug }` | `[]` |
 | `local` | of the `run: local` blocks: `hint` (what the bar says, "it cannot run in the browser") and `env` (the values suggested for the `.env` file, by variable) | |
@@ -108,6 +109,8 @@ The site is published at `https://<owner>.github.io/<repository>/` by a workflow
 | `starlight` | more [options of Starlight](https://starlight.astro.build/reference/configuration/) | |
 
 Paths are relative to the root of the repository (the folder that contains `site/`, unless `root` says otherwise). `index.d.ts` has the same, for the editor.
+
+`settings.environment.example` points to a public `.env.example` inside the repository. Use `#` comments to explain variables and include only examples or placeholders. The template is read-only unless `settings.environment.browser` is set (use `{}` to enable it with a course-specific storage key). In that case the example is the initial text of the `.env` editor and the fallback until a student saves. Browser settings are separate from `local.env` and are not passed to StackBlitz. Custom browser runners can import `readEnvironment` from `open-codelab/environment` and pass `course.settingsEnvironment` from `virtual:open-codelab/course`.
 
 ### Lessons
 
