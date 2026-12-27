@@ -12,6 +12,13 @@ declare module 'virtual:open-codelab/course' {
     repoRoot: string;
     hasSettings: boolean;
     settingsEnvironment?: { example: string; storageKey?: string };
+    /** The community features (enrollment, chat, questions, announcements), or undefined. */
+    community?: {
+      firebase: { apiKey: string; authDomain: string; projectId: string; storageBucket?: string; appId?: string };
+      chat: boolean;
+      qa: boolean;
+      announcements: boolean;
+    };
   };
   export default course;
 }

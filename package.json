@@ -50,6 +50,7 @@
     "bin/",
     "components/",
     "editor/",
+    "firebase/",
     "lib/",
     "public/",
     "styles/",

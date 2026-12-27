@@ -1,0 +1,15 @@
+{
+  "name": "open-codelab-community-functions",
+  "private": true,
+  "type": "module",
+  "description": "Cloud Functions for the open-codelab community features (deploy to the course's Firebase project).",
+  "engines": {
+    "node": "22"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0",
+    "nodemailer": "^6.9.0"
+  }
+}

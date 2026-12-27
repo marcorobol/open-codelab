@@ -64,6 +64,26 @@ export interface Settings {
   };
 }
 
+export interface Community {
+  /**
+   * The config of your Firebase web app (Project settings → General → Your apps). These are
+   * public values; what they can do is limited by the Firestore/Storage security rules.
+   */
+  firebase: {
+    apiKey: string;
+    authDomain: string;
+    projectId: string;
+    storageBucket?: string;
+    appId?: string;
+  };
+  /** The chat page, where enrolled students talk (default true). */
+  chat?: boolean;
+  /** The questions page, where enrolled students post and answer (default true). */
+  qa?: boolean;
+  /** The announcements page, posted by the teachers (default true). */
+  announcements?: boolean;
+}
+
 export interface Options {
   /** the course on GitHub, as "owner/repository": links, and address of the site by default */
   repo: string;
@@ -80,6 +100,8 @@ export interface Options {
   author?: string;
   home?: Home;
   settings?: Settings;
+  /** The community features: enrollment, chat, questions and announcements, on Firebase. */
+  community?: Community;
   /**
    * The lesson folders, from the root of the repository: names, or patterns
    * where `*` matches anything but "/" ("lab*"). "01-Git" is lesson 01, "Git";

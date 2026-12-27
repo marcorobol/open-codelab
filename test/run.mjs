@@ -57,6 +57,7 @@ function course(tgz) {
       '  home: { title: "Course — Lab", tagline: "Slides that run.", start: "Start from lesson 01", content: "## More\\n\\nText after the cards." },',
       "  pages: [{ file: 'site/pages/02-notes.md', num: '02', name: 'Notes', section: 'Preliminary' }],",
       "  local: { hint: 'needs a server: it cannot run in the browser', env: { API_URL: 'http://localhost:3000', API_KEY: '<your key>' } },",
+      '  community: { firebase: { apiKey: \'test-key\', authDomain: \'test.firebaseapp.com\', projectId: \'test-project\' } },',
       '  footer: \'University · <a href="https://example.com/license">CC BY 4.0</a>\',',
       '});', '',
     ].join('\n'),
@@ -93,6 +94,16 @@ check('defaults: the GitHub Pages of the repository', () => {
   assert.equal(o.lessons, '[0-9][0-9]-*');
   assert.throws(() => resolveOptions({ title: 'T' }), /repo/);
   assert.throws(() => resolveOptions({ repo: 'a/b' }), /title/);
+});
+check('community: the Firebase config is required, the features default on', () => {
+  const base = { repo: 'a/b', title: 'T' };
+  assert.equal(resolveOptions(base).community, undefined);
+  assert.throws(() => resolveOptions({ ...base, community: {} }), /community\.firebase/);
+  assert.throws(() => resolveOptions({ ...base, community: { firebase: { apiKey: 'k' } } }), /authDomain/);
+  const firebase = { apiKey: 'k', authDomain: 'a.firebaseapp.com', projectId: 'p' };
+  assert.deepEqual(resolveOptions({ ...base, community: { firebase } }).community,
+    { chat: true, qa: true, announcements: true, firebase });
+  assert.equal(resolveOptions({ ...base, community: { firebase, chat: false } }).community.chat, false);
 });
 
 // ------------------------------------------------------------- the test site
@@ -180,13 +191,29 @@ check('the home page groups the lessons by section, in order of first appearance
   const home = await read('src/content/docs/index.md');
   // the lessons with no section stay under the heading of the home page; the page of the section comes after
   assert.match(home, /## Lessons\n\n<div class="lessons"><a class="lesson" href="\/Course\.js\/01-first\/">[\s\S]*?<\/div>\n\n## Preliminary\n\n<div class="lessons"><a class="lesson" href="\/Course\.js\/02-notes\/">/);
-  assert.equal((home.match(/^## /gm) || []).length, 3); // Lessons, Preliminary, and "More" after the cards
+  assert.equal((home.match(/^## /gm) || []).length, 4); // Lessons, Preliminary, Community, and "More" after the cards
+});
+check('the community pages, and the home page links to them', async () => {
+  const home = await read('src/content/docs/index.md');
+  assert.match(home, /## Community\n\n<div class="lessons"><a class="lesson" href="\/Course\.js\/chat\/">/);
+  assert.match(home, /href="\/Course\.js\/questions\/"/);
+  assert.match(home, /href="\/Course\.js\/announcements\/"/);
+  assert.match(home, /href="\/Course\.js\/account\/"/);
+  // each community page is a placeholder the community component is mounted on
+  for (const [file, feature] of [['chat', 'chat'], ['questions', 'qa'], ['announcements', 'announcements'], ['account', 'account']]) {
+    const page = await read(`src/content/docs/${file}.md`);
+    assert.ok(page, `${file}.md is missing`);
+    assert.match(page, new RegExp(`<div class="community-slot" data-community="${feature}"></div>`));
+    assert.match(page, /editUrl: false/);
+    assert.match(page, /tableOfContents: false/);
+  }
 });
 check('the pages that embed StackBlitz are listed', async () => {
   assert.equal(await read('src/generated/isolated-pages.json'), '[\n  "01-first"\n]\n');
 });
 check('the built site', async () => {
-  for (const file of ['index.html', '01-first/index.html', '02-notes/index.html', 'coi-sw.js', 'slides/01-First/index.html', 'slides/logo.svg']) {
+  for (const file of ['index.html', '01-first/index.html', '02-notes/index.html', 'coi-sw.js', 'slides/01-First/index.html', 'slides/logo.svg',
+    'chat/index.html', 'questions/index.html', 'announcements/index.html', 'account/index.html']) {
     assert.ok(await read(`dist/${file}`), `dist/${file} is missing`);
   }
   const page = await read('dist/01-first/index.html');
@@ -194,6 +221,10 @@ check('the built site', async () => {
   assert.match(page, /© \d{4} Teacher · University · <a href="https:\/\/example\.com\/license">CC BY 4\.0<\/a> · <a href="https:\/\/github\.com\/teacher\/Course\.js"[^>]*>source on GitHub<\/a>/);
   assert.match(page, /data-run="stackblitz"/);
   assert.match(page, /navigator\.serviceWorker\.register\('\/Course\.js\/coi-sw\.js', \{ scope: '\/Course\.js\/01-first\/' \}\)/);
+  // the community: the header links to the account, the chat page carries its placeholder
+  assert.match(page, /href="\/Course\.js\/account\/"/);
+  const chat = await read('dist/chat/index.html');
+  assert.match(chat, /<div class="community-slot" data-community="chat"><\/div>/);
   const notes = await read('dist/02-notes/index.html');
   assert.match(notes, /<h1[^>]*>Notes<\/h1>/);
   assert.doesNotMatch(notes, /serviceWorker\.register/);

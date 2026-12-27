@@ -109,3 +109,18 @@ import course from 'virtual:open-codelab/course';
     }
   }
 </script>
+
+<script>
+  // Mount the community features (enrollment, chat, questions, announcements) on the
+  // placeholders lib/sync.mjs writes on the community pages. Loaded lazily, and only
+  // there: the component pulls Firebase from its CDN when it runs, so other pages
+  // download none of it.
+  const slots = [...document.querySelectorAll<HTMLElement>('.community-slot')];
+  if (slots.length) {
+    const { mount } = await import('svelte');
+    const { default: Community } = await import('./community/Community.svelte');
+    for (const slot of slots) {
+      mount(Community, { target: slot, props: { feature: slot.dataset.community ?? 'account' } });
+    }
+  }
+</script>

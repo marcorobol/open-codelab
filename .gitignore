@@ -3,3 +3,4 @@ dist/
 .astro/
 *.tgz
 .DS_Store
+firebase/.firebaserc

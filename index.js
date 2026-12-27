@@ -106,6 +106,7 @@ export function openCodelab(options) {
               repoRoot: command === 'dev' ? ctx.root : '',
               hasSettings: Boolean(config.settings),
               settingsEnvironment: ctx.settingsEnvironment,
+              community: config.community,
             };
             updateConfig({
               vite: {

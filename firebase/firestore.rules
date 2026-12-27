@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// Security rules for the open-codelab community features.
+// Deploy with:  firebase deploy --only firestore:rules
+//
+// Every user has a record in `enrollmentRequests/{uid}`:
+//   { email, name, status: 'pending' | 'approved' | 'rejected',
+//     role: 'student' | 'teacher', requestedAt, decidedAt }
+//
+//   student  — asks to join (pending); once a teacher approves, they are enrolled.
+//   teacher  — approves requests, changes roles, posts announcements and questions.
+//
+// Teachers are recognised by the `role` field of their record or — only to bootstrap
+// the very first one — by the `role: "teacher"` custom claim. Everything is read
+// straight from the documents: no Cloud Function (and no Blaze plan) is needed.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRecord(uid) {
+      return exists(/databases/$(database)/documents/enrollmentRequests/$(uid));
+    }
+
+    function record(uid) {
+      return get(/databases/$(database)/documents/enrollmentRequests/$(uid));
+    }
+
+    function isTeacher() {
+      return signedIn() &&
+        (request.auth.token.role == 'teacher' ||
+          (hasRecord(request.auth.uid) && record(request.auth.uid).data.get('role', null) == 'teacher'));
+    }
+
+    function isEnrolled() {
+      return signedIn() && hasRecord(request.auth.uid) &&
+        record(request.auth.uid).data.get('status', null) == 'approved';
+    }
+
+    // everyone who takes part in the course: enrolled students and teachers
+    function isMember() {
+      return isEnrolled() || isTeacher();
+    }
+
+    // A student owns their record and may only ask to join (pending, student): they can
+    // never promote themselves. Teachers read every record and decide.
+    match /enrollmentRequests/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isTeacher());
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.role == 'student';
+      allow update: if (signedIn() && request.auth.uid == uid
+                        && request.resource.data.status == 'pending'
+                        && request.resource.data.role == 'student')   // ask again
+                    || isTeacher();                                      // decide, change role
+      allow delete: if false;
+    }
+
+    // Chat: everyone in the course reads the feed and posts as themselves.
+    match /messages/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Questions: teachers ask; everyone in the course reads and answers. An answer is
+    // appended to the question's `answers` list — for everyone else the only field an
+    // update may change (title, body and author stay as the teacher wrote them).
+    match /questions/{id} {
+      allow read: if isMember();
+      allow create: if isTeacher() && request.resource.data.uid == request.auth.uid;
+      allow update: if isTeacher()
+                    || (isMember()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answers']));
+      allow delete: if false;
+    }
+
+    // Announcements: teachers post; everyone in the course reads.
+    match /announcements/{id} {
+      allow read: if isMember();
+      allow create, update, delete: if isTeacher();
+    }
+  }
+}

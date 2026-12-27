@@ -101,6 +101,7 @@ The site is published at `https://<owner>.github.io/<repository>/` by a workflow
 | `author` | in the footer and in the metadata of the pages | |
 | `home` | `title`, `tagline`, `heading` ("Lessons"), `start` (the text of the first action, "Start from lesson 00"), `actions` (more links of the hero), `content` (Markdown, or the path of a `.md` file, after the lessons) | |
 | `settings` | Optional `content` (Markdown) and `environment` (`example` and optional `browser`). Adds `/settings/` and a header link. | |
+| `community` | `{ firebase, chat, qa, announcements }`: enrollment, chat, questions and announcements on a Firebase project. Adds the community pages, home-page links and a header link. See `firebase/`. | |
 | `lessons` | the folders of the repository with a deck: names or patterns with `*` and `?`, or objects `{ dir, label, num, slug, section }` (`section`: the heading of the home page they are listed under, by default the one of the other lessons) | `'[0-9][0-9]-*'` |
 | `pages` | lessons that are Markdown files elsewhere: `{ file, num, name, title, slug, section }` | `[]` |
 | `local` | of the `run: local` blocks: `hint` (what the bar says, "it cannot run in the browser") and `env` (the values suggested for the `.env` file, by variable) | |
@@ -157,6 +158,31 @@ Limitations:
 - **StackBlitz** (`node`, `stackblitz`) runs embedded only in Chromium-based browsers, on a cross-origin isolated page. `astro dev` sends the headers on the pages that need them; GitHub Pages can't, so there a service worker adds them and the first visit to such a page reloads it once. Where the page can't be isolated (e.g. Safari), "Run here" opens the project on StackBlitz in a new tab.
 - **The Git terminal** has no `rebase`, and nothing that talks to a remote (`clone`, `pull`, `push`, `fetch`).
 - **Learn Git Branching** can't be given commands in advance: students paste them.
+
+## Community: enrollment, chat, questions, announcements
+
+The `community` option turns a course site into a small place where the class meets. A
+student signs in with Google, asks to join, and — once a teacher approves — reaches:
+
+- **Chat** (`/chat/`): a real-time feed the whole course talks on.
+- **Questions** (`/questions/`): teachers post the questions, students answer them.
+- **Announcements** (`/announcements/`): what the teachers post; enrolled students also
+  receive it by e-mail.
+- **Account** (`/account/`): sign in, see your role and status, ask to join. Teachers get
+  a **Users** panel here: approve requests, make other users teachers or students.
+
+The home page links to them and the header has an *Account* link. Everything is backed by
+a Firebase project (Auth, Firestore): the site loads the Firebase SDK from Google's CDN,
+so the course installs no extra dependency. Signing in uses a popup, so the community
+pages must not send COOP/COEP headers (they would sever the opener): the engine isolates
+only the pages that embed StackBlitz, and the community pages are not among them.
+
+Enabling it is the `community` option plus what you deploy to Firebase — the security
+rules, and (optionally) the Cloud Function that e-mails announcements. Access is decided
+by the **rules reading each user's record** (`enrollmentRequests/{uid}`: status and role),
+never by what the browser claims: approving a request unlocks the course at once, and a
+teacher promotes others from the *Account* page — no Cloud Function, no Blaze plan. Only
+the very first teacher is bootstrapped by hand; `firebase/README.md` walks through it.
 
 ## Develop open-codelab
 
