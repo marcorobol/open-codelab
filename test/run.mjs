@@ -246,7 +246,9 @@ try {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'open-codelab-test-'));
   const tgz = path.join(dir, 'open-codelab.tgz');
   const pack = await run('npm', ['pack', '--json', '--pack-destination', dir], { cwd: PKG });
-  await fs.rename(path.join(dir, JSON.parse(pack.stdout)[0].filename), tgz);
+  // npm 11 lists the packed packages, npm 12 indexes them by name
+  const packed = JSON.parse(pack.stdout);
+  await fs.rename(path.join(dir, (Array.isArray(packed) ? packed[0] : Object.values(packed)[0]).filename), tgz);
   for (const [file, content] of Object.entries(course(tgz))) {
     const target = path.join(dir, 'course', file);
     await fs.mkdir(path.dirname(target), { recursive: true });
