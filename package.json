@@ -21,7 +21,7 @@
   "author": "Marco Robol",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24.0.0"
   },
   "bin": {
     "open-codelab": "./bin/open-codelab.js"

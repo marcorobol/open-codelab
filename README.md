@@ -15,7 +15,7 @@ The decks stay the only thing to edit: the site is generated from them.
 
 ## Use it in a course
 
-Requirements: Node.js ≥ 22.12 and npm. In the repository of the course, create a `site/` folder with four files.
+Requirements: Node.js ≥ 24 and npm. In the repository of the course, create a `site/` folder with four files.
 
 `site/package.json`:
 
@@ -95,7 +95,7 @@ npm install --allow-remote=all    # open-codelab from the address of a commit or
 npm install --allow-git=all       # open-codelab from git+https
 ```
 
-`npm config set allow-remote all` (or `allow-git`) remembers the choice for the user. The workflow on GitHub Actions is not affected: Node 22 comes with npm 10.
+`npm config set allow-remote all` (or `allow-git`) remembers the choice for the user. The workflow on GitHub Actions is not affected: Node 24 comes with npm 11, which has no such restriction.
 
 The site is published at `https://<owner>.github.io/<repository>/` by a workflow like [the one of IS-Slides](https://github.com/unitn-software-engineering/IS-Slides/blob/main/.github/workflows/site.yml) (*Settings → Pages → Source: GitHub Actions*).
 
