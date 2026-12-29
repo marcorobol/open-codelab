@@ -88,6 +88,15 @@ npm run dev      # generates the site, serves it, and regenerates a lesson when 
 npm run build    # the static site, in site/dist
 ```
 
+On npm 12 or later, `npm install` stops with `EALLOWREMOTE` or `EALLOWGIT`: unless told to, npm no longer fetches a dependency that comes from an address (`allow-remote`) or from a git repository (`allow-git`), and open-codelab comes from one of the two. Allow the one in use; older versions of npm only warn that they do not know the option:
+
+```bash
+npm install --allow-remote=all    # open-codelab from the address of a commit or release
+npm install --allow-git=all       # open-codelab from git+https
+```
+
+`npm config set allow-remote all` (or `allow-git`) remembers the choice for the user. The workflow on GitHub Actions is not affected: Node 22 comes with npm 10.
+
 The site is published at `https://<owner>.github.io/<repository>/` by a workflow like [the one of IS-Slides](https://github.com/unitn-software-engineering/IS-Slides/blob/main/.github/workflows/site.yml) (*Settings → Pages → Source: GitHub Actions*).
 
 ### Options

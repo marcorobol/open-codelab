@@ -27,6 +27,8 @@ scripts/install.sh ../../IS/IS-Slides/site   # prova le modifiche nel sito di un
 
 `npm install` in un sito che usa un tarball con lo stesso numero di versione **non** aggiorna il pacchetto: usare `scripts/install.sh`.
 
+Con npm ≥ 12 `npm install` in un sito rifiuta open-codelab (`EALLOWREMOTE` o `EALLOWGIT`): aggiungere `--allow-remote=all` o `--allow-git=all`, come spiegato nel README.
+
 - Il pacchetto si publica così com'è (sorgenti `.astro`/`.svelte` inclusi): niente build. Le opzioni sono tipizzate in `index.d.ts`: tenerlo allineato con `lib/config.mjs`.
 - Non cambiare l'output per IS-Slides senza volerlo: è il riferimento (genera le pagine e confrontale con la build precedente).
 - Commenti in inglese, come nel codice esistente; nessun commit o push senza richiesta esplicita.
